@@ -10,7 +10,6 @@ const JWTStrategy = jwt.Strategy;
 const ExtractJWT = jwt.ExtractJwt;
 
 const initializePassport = () => {
-    // Estrategia de registro local
     passport.use('register', new LocalStrategy(
         {
             passReqToCallback: true,
@@ -41,7 +40,6 @@ const initializePassport = () => {
         }
     ));
 
-    // Estrategia de login local
     passport.use('login', new LocalStrategy(
         {
             usernameField: 'email'
@@ -65,7 +63,6 @@ const initializePassport = () => {
         }
     ));
 
-    // Estrategia JWT
     passport.use('jwt', new JWTStrategy(
         {
             jwtFromRequest: ExtractJWT.fromExtractors([cookieExtractor]),
@@ -84,7 +81,6 @@ const initializePassport = () => {
         }
     ));
 
-    // Estrategia current para validar el token JWT
     passport.use('current', new JWTStrategy(
         {
             jwtFromRequest: ExtractJWT.fromExtractors([cookieExtractor]),
@@ -113,7 +109,6 @@ const initializePassport = () => {
     });
 };
 
-// Función para extraer el token de las cookies
 const cookieExtractor = (req) => {
     let token = null;
     if (req && req.cookies) {

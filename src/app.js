@@ -10,21 +10,17 @@ import { PORT, MONGODB_URI } from './config/config.js';
 
 const app = express();
 
-// Middlewares
 app.use(morgan('dev'));
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Inicializar Passport
 initializePassport();
 app.use(passport.initialize());
 
-// Rutas
 app.use('/api/sessions', sessionsRouter);
 
-// Ruta de prueba
 app.get('/', (req, res) => {
     res.json({ 
         status: 'success', 
@@ -38,7 +34,6 @@ app.get('/', (req, res) => {
     });
 });
 
-// Manejo de errores
 app.use((err, req, res, next) => {
     console.error(err.stack);
     res.status(500).json({ 
@@ -47,7 +42,6 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Conexión a MongoDB
 mongoose.connect(MONGODB_URI)
     .then(() => {
         console.log('✅ Conectado a MongoDB exitosamente');

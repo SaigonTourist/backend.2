@@ -5,7 +5,6 @@ import cartsModel from '../models/carts.model.js';
 
 const router = Router();
 
-// Registro de usuario
 router.post('/register', async (req, res, next) => {
     passport.authenticate('register', async (err, user, info) => {
         if (err) {
@@ -17,10 +16,8 @@ router.post('/register', async (req, res, next) => {
         }
 
         try {
-            // Crear carrito para el nuevo usuario
             const newCart = await cartsModel.create({ products: [] });
             
-            // Actualizar el usuario con el ID del carrito
             user.cart = newCart._id;
             await user.save();
 
@@ -43,7 +40,6 @@ router.post('/register', async (req, res, next) => {
     })(req, res, next);
 });
 
-// Login de usuario
 router.post('/login', async (req, res, next) => {
     passport.authenticate('login', async (err, user, info) => {
         if (err) {
@@ -60,7 +56,7 @@ router.post('/login', async (req, res, next) => {
             res.cookie('jwt', token, {
                 httpOnly: true,
                 secure: process.env.NODE_ENV === 'production',
-                maxAge: 24 * 60 * 60 * 1000 // 24 horas
+                maxAge: 24 * 60 * 60 * 1000 
             });
 
             res.json({
@@ -81,7 +77,6 @@ router.post('/login', async (req, res, next) => {
     })(req, res, next);
 });
 
-// Obtener usuario actual
 router.get('/current', 
     passport.authenticate('current', { session: false }),
     (req, res) => {
@@ -100,7 +95,6 @@ router.get('/current',
     }
 );
 
-// Logout
 router.post('/logout', (req, res) => {
     res.clearCookie('jwt');
     res.json({ status: 'success', message: 'Logout exitoso' });
