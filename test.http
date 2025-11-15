@@ -1,0 +1,31 @@
+### Variables
+@baseUrl = http://localhost:8080
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5MTg1NDVkNzY3ZDFhOTdjZGUwNjM2ZSIsImVtYWlsIjoiYWxhbi5kZXZAdGVzdC5jb20iLCJyb2xlIjoidXNlciIsImlhdCI6MTc2MzIwMjIzOSwiZXhwIjoxNzYzMjg4NjM5fQ.4JihrvTpOv5w0-8CdlRe_Fe0EPYpvzgziOMfMe6A8TE
+
+### Registrar usuario
+POST {{baseUrl}}/api/sessions/register
+Content-Type: application/json
+
+{
+    "first_name": "Alan",
+    "last_name": "Developer",
+    "email": "alan.dev@test.com",
+    "age": 25,
+    "password": "CoderHouse2024"
+}
+
+### Login
+POST {{baseUrl}}/api/sessions/login
+Content-Type: application/json
+
+{
+    "email": "alan.dev@test.com",
+    "password": "CoderHouse2024"
+}
+
+### Usuario actual (actualizar el token después del login)
+GET {{baseUrl}}/api/sessions/current
+Cookie: jwt={{token}}
+
+### Logout
+POST {{baseUrl}}/api/sessions/logout
