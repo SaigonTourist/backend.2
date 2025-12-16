@@ -1,39 +1,34 @@
 import passport from 'passport';
 import jwt from 'passport-jwt';
 import local from 'passport-local';
-import userModel from '../models/user.model.js';
-import { createHash, isValidPassword } from '../utils/bcrypt.js';
-import { PRIVATE_KEY } from './config.js';
+import UserRepository from '../repositories/user.repository.js';
+import { JWT_SECRET } from './config.js';
 
 const LocalStrategy = local.Strategy;
 const JWTStrategy = jwt.Strategy;
 const ExtractJWT = jwt.ExtractJwt;
 
+const userRepository = new UserRepository();
+
 const initializePassport = () => {
+
     passport.use('register', new LocalStrategy(
         {
             passReqToCallback: true,
             usernameField: 'email'
         },
         async (req, username, password, done) => {
-            const { first_name, last_name, email, age } = req.body;
-            
             try {
-                const exists = await userModel.findOne({ email });
-                if (exists) {
-                    return done(null, false, { message: 'El usuario ya existe' });
-                }
-
-                const newUser = {
-                    first_name,
-                    last_name,
-                    email,
-                    age: parseInt(age),
-                    password: createHash(password)
+                const userData = {
+                    first_name: req.body.first_name,
+                    last_name: req.body.last_name,
+                    email: req.body.email,
+                    age: req.body.age,
+                    password: req.body.password
                 };
 
-                const result = await userModel.create(newUser);
-                return done(null, result);
+                const newUser = await userRepository.create(userData);
+                return done(null, newUser);
             } catch (error) {
                 return done(error);
             }
@@ -46,13 +41,14 @@ const initializePassport = () => {
         },
         async (username, password, done) => {
             try {
-                const user = await userModel.findOne({ email: username });
-                
+                const user = await userRepository.findByEmail(username);
+
                 if (!user) {
                     return done(null, false, { message: 'Usuario no encontrado' });
                 }
 
-                if (!isValidPassword(user, password)) {
+                const isValid = await userRepository.validatePassword(user, password);
+                if (!isValid) {
                     return done(null, false, { message: 'Contraseña incorrecta' });
                 }
 
@@ -66,11 +62,11 @@ const initializePassport = () => {
     passport.use('jwt', new JWTStrategy(
         {
             jwtFromRequest: ExtractJWT.fromExtractors([cookieExtractor]),
-            secretOrKey: PRIVATE_KEY
+            secretOrKey: JWT_SECRET
         },
         async (jwt_payload, done) => {
             try {
-                const user = await userModel.findById(jwt_payload.id);
+                const user = await userRepository.findById(jwt_payload.id);
                 if (user) {
                     return done(null, user);
                 }
@@ -84,11 +80,11 @@ const initializePassport = () => {
     passport.use('current', new JWTStrategy(
         {
             jwtFromRequest: ExtractJWT.fromExtractors([cookieExtractor]),
-            secretOrKey: PRIVATE_KEY
+            secretOrKey: JWT_SECRET
         },
         async (jwt_payload, done) => {
             try {
-                const user = await userModel.findById(jwt_payload.id).select('-password');
+                const user = await userRepository.findById(jwt_payload.id);
                 if (user) {
                     return done(null, user);
                 }
@@ -100,11 +96,11 @@ const initializePassport = () => {
     ));
 
     passport.serializeUser((user, done) => {
-        done(null, user._id);
+        done(null, user._id || user.id);
     });
 
     passport.deserializeUser(async (id, done) => {
-        const user = await userModel.findById(id);
+        const user = await userRepository.findById(id);
         done(null, user);
     });
 };

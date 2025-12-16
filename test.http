@@ -1,31 +1,94 @@
 ### Variables
 @baseUrl = http://localhost:8080
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5MTg1NDVkNzY3ZDFhOTdjZGUwNjM2ZSIsImVtYWlsIjoiYWxhbi5kZXZAdGVzdC5jb20iLCJyb2xlIjoidXNlciIsImlhdCI6MTc2MzIwMjIzOSwiZXhwIjoxNzYzMjg4NjM5fQ.4JihrvTpOv5w0-8CdlRe_Fe0EPYpvzgziOMfMe6A8TE
+@userToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5NDEzYjFhMTZmODBlNzliOWZhYmRjMiIsImVtYWlsIjoidXNlckB0ZXN0LmNvbSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzY1ODg0MDUxLCJleHAiOjE3NjU5NzA0NTF9.8n6JL8ao8gx8tTXxnlLyC65z2sq1Vd19iotpV6L_4Ug
+@adminToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY5NDEzZDBlMTZmODBlNzliOWZhYmRkMCIsImVtYWlsIjoic3VwZXJhZG1pbkB0ZXN0LmNvbSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc2NTg4MzIxOSwiZXhwIjoxNzY1OTY5NjE5fQ.b2mcbZqd6nnsLbSIhV0tmoXEcqelZRprO7QDoXf96C8
+@cartId = 69413b1a16f80e79b9fabdc0
+@productId = 69413d3116f80e79b9fabdd5
 
-### Registrar usuario
+### ========== USUARIOS ==========
+
+### Registrar usuario normal
 POST {{baseUrl}}/api/sessions/register
 Content-Type: application/json
 
 {
-    "first_name": "Alan",
-    "last_name": "Developer",
-    "email": "alan.dev@test.com",
+    "first_name": "Usuario",
+    "last_name": "Normal",
+    "email": "user@test.com",
     "age": 25,
-    "password": "CoderHouse2024"
+    "password": "user123"
 }
 
-### Login
+### Registrar admin
+POST {{baseUrl}}/api/sessions/register
+Content-Type: application/json
+
+{
+    "first_name": "Super",
+    "last_name": "Admin",
+    "email": "superadmin@test.com",
+    "age": 30,
+    "password": "admin123",
+    "role": "admin"
+}
+
+### Login usuario (copiar token)
 POST {{baseUrl}}/api/sessions/login
 Content-Type: application/json
 
 {
-    "email": "alan.dev@test.com",
-    "password": "CoderHouse2024"
+    "email": "user@test.com",
+    "password": "user123"
 }
 
-### Usuario actual (actualizar el token después del login)
-GET {{baseUrl}}/api/sessions/current
-Cookie: jwt={{token}}
+### Login admin (copiar token)
+POST {{baseUrl}}/api/sessions/login
+Content-Type: application/json
 
-### Logout
+{
+    "email": "superadmin@test.com",
+    "password": "admin123"
+}
+
+### ========== LOGOUT ==========
+### Logout (no requiere token, pero puedes incluirlo si quieres)
 POST {{baseUrl}}/api/sessions/logout
+
+
+### ========== PRODUCTOS (ADMIN) ==========
+
+### Crear producto (solo admin)
+POST {{baseUrl}}/api/products
+Content-Type: application/json
+Cookie: jwt={{adminToken}}
+
+{
+    "title": "Sony WH-1000XM5",
+    "description": "Auriculares inalámbricos con cancelación de ruido",
+    "code": "SONYWH5",
+    "price": 399,
+    "stock": 30,
+    "category": "Electronics",
+    "thumbnails": ["https://example.com/sony-wh.jpg"]
+}
+### Ver productos (público)
+GET {{baseUrl}}/api/products
+
+### ========== CARRITO (USER) ==========
+
+### Ver mi carrito
+GET {{baseUrl}}/api/carts/{{cartId}}
+Cookie: jwt={{userToken}}
+
+### Agregar producto al carrito
+POST {{baseUrl}}/api/carts/{{cartId}}/product/{{productId}}
+Content-Type: application/json
+Cookie: jwt={{userToken}}
+
+{
+    "quantity": 2
+}
+
+### Realizar compra
+POST {{baseUrl}}/api/carts/{{cartId}}/purchase
+Cookie: jwt={{userToken}}
